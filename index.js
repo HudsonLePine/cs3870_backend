@@ -28,6 +28,10 @@ const collection = process.env.COLLECTION;
 const client = new MongoClient(url);
 const db = client.db(dbname);
 
+app.get("/name", (req, res) => {
+  res.send("Hello World!");
+});
+
 app.get("/contacts", async (req, res) => {
   await client.connect();
   console.log("Node connected successfully to GET MongoDB");
@@ -145,3 +149,4 @@ app.delete("/contacts/:name", async (req, res) => {
     res.status(500).send({ message: "Internal Server Error" + error });
   }
 });
+
