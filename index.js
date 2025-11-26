@@ -150,3 +150,66 @@ app.delete("/contacts/:name", async (req, res) => {
   }
 });
 
+app.put("/contacts/:name", async (req, res) => {
+  try {
+    const name = req.params.name;
+    console.log("Contact to update:", name);
+
+    // Validate body
+    if (!req.body || Object.keys(req.body).length === 0) {
+      return res
+        .status(400)
+        .json({ message: "Bad request: No update data provided." });
+    }
+
+    const { contact_name, phone_number, message, image_url } = req.body;
+
+    // Connect to MongoDB
+    await client.connect();
+    console.log("Node connected successfully to PUT MongoDB");
+
+    const contactsCollection = db.collection(collection);
+
+    // Check if contact exists
+    const existingContact = await contactsCollection.findOne({
+      contact_name: name,
+    });
+
+    if (!existingContact) {
+      return res.status(404).json({
+        message: `Contact with name '${name}' does NOT exist.`,
+      });
+    }
+
+    // Build update object dynamically
+    const updateFields = {};
+    if (contact_name) updateFields.contact_name = contact_name;
+    if (phone_number) updateFields.phone_number = phone_number;
+    if (message) updateFields.message = message;
+    if (image_url) updateFields.image_url = image_url;
+
+    // Execute the update
+    const result = await contactsCollection.updateOne(
+      { contact_name: name },
+      { $set: updateFields }
+    );
+
+    console.log("Update result:", result);
+
+    res.status(200).json({
+      message: `Contact '${name}' updated successfully.`,
+      updated_fields: updateFields,
+    });
+
+  } catch (error) {
+    console.error("Error in PUT /contacts:", error);
+    res.status(500).json({
+      message: "Failed to update contact: " + error.message,
+    });
+  } finally {
+    await client.close();
+  }
+});
+
+
+
